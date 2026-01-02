@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="flex items-center justify-between gap-4 mb-6">
+    <div>
+        <h2 class="text-2xl font-bold text-gray-900">Checkout</h2>
+        <p class="text-sm text-gray-600 mt-1">Pilih metode pembayaran, lalu buat pesanan.</p>
+    </div>
+    <a href="{% url 'cart' %}" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">
+        <i class="fas fa-arrow-left"></i>
+        Kembali ke keranjang
+    </a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2">
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+            <h3 class="font-semibold text-gray-900">Metode Pembayaran</h3>
+            <form method="post" class="mt-4 space-y-4">
+                {% csrf_token %}
+                <div class="space-y-2">
+                    {{ form.payment_method }}
+                </div>
+
+                <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-4 py-3 text-white font-semibold shadow-sm hover:shadow-md transition">
+                    Buat Pesanan
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+            <h3 class="font-semibold text-gray-900">Info</h3>
+            <p class="mt-2 text-sm text-gray-600">Setelah checkout, sistem akan membuat:</p>
+            <ul class="mt-3 text-sm text-gray-600 space-y-2">
+                <li class="flex items-start gap-2"><i class="fas fa-check text-green-600 mt-0.5"></i><span><span class="font-semibold">Order</span> dengan status awal <span class="font-semibold">pending</span>.</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-check text-green-600 mt-0.5"></i><span><span class="font-semibold">OrderItem</span> untuk tiap menu di keranjang.</span></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

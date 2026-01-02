@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+    html {
+        scroll-behavior: smooth;
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<section class="h-[70vh] bg-cover bg-center relative"
+    style="background-image: url('{% static "img/liwet.jfif" %}')">
+    <div class="absolute inset-0 bg-black/60"></div>
+
+    <div class="relative z-10 h-full flex items-center">
+        <div class="max-w-4xl mx-auto text-center text-white px-6">
+            <h1 class="text-5xl font-extrabold leading-tight">
+                Menu Rumahan <br> Cita Rasa Nusantara
+            </h1>
+            <p class="mt-5 text-gray-200">
+                Nikmati hidangan terbaik dengan segar dan resep turun-temurun.
+            </p>
+            <a href="#kategori"
+               class="inline-block mt-8 bg-orange-500 hover:bg-orange-600 px-10 py-4 rounded-full font-semibold transition">
+                Lihat Menu
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+
+<!-- SEARCH -->
+<div class="max-w-xl mx-auto mb-8">
+    <input type="text" id="searchMenu"
+        placeholder="Cari menu favorit..."
+        class="w-full border border-gray-300 rounded-full px-6 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+</div>
+
+<!-- KATEGORI -->
+<section id="kategori"
+    class="sticky top-[80px] bg-white z-40 py-4 mb-14 shadow-sm">
+    <div id="categoryNav"
+        class="flex gap-4 overflow-x-auto justify-center px-4">
+        {% for category in categories %}
+        <a href="#cat-{{ category.id }}"
+           class="category-btn px-6 py-2 rounded-full border
+           border-orange-500 text-orange-500 font-semibold
+           hover:bg-orange-500 hover:text-white transition whitespace-nowrap">
+            {{ category.name }}
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- MENU -->
+{% for category in categories %}
+<section id="cat-{{ category.id }}"
+         class="menu-section mb-20 scroll-mt-36">
+
+    <h2 class="text-3xl font-bold mb-10 text-center">
+        {{ category.name }}
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+        {% for menu in menus %}
+        {% if menu.category_id == category.id %}
+        <div class="menu-card bg-white shadow-lg rounded-xl overflow-hidden hover:shadow-2xl transition"
+             data-name="{{ menu.name|lower }}">
+            {% if menu.image %}
+                <img src="{{ menu.image.url }}"
+                     class="h-52 w-full object-cover">
+            {% else %}
+                <div class="h-52 bg-gray-200 flex items-center justify-center">
+                    <i class="fas fa-utensils text-4xl text-gray-400"></i>
+                </div>
+            {% endif %}
+
+            <div class="p-6">
+                <h3 class="text-xl font-bold mb-2">
+                    {{ menu.name }}
+                </h3>
+                <p class="text-gray-600 text-sm mb-4">
+                    {{ menu.description|default:"Menu khas favorit pelanggan." }}
+                </p>
+
+                <div class="flex justify-between items-center">
+                    <span class="text-lg font-bold text-orange-600">
+                        Rp {{ menu.price|floatformat:0 }}
+                    </span>
+
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'add_to_cart' menu.id %}"
+                       class="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2 rounded-full text-sm font-semibold transition">
+                        Pesan
+                    </a>
+                    {% else %}
+                    <a href="{% url 'login' %}"
+                       class="border border-orange-500 text-orange-500 px-5 py-2 rounded-full text-sm font-semibold hover:bg-orange-500 hover:text-white transition">
+                        Login dulu
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</section>
+{% endfor %}
+
+<!-- JS -->
+<script>
+    // SEARCH MENU
+    document.getElementById("searchMenu").addEventListener("keyup", function () {
+        let value = this.value.toLowerCase();
+        document.querySelectorAll(".menu-card").forEach(card => {
+            let name = card.dataset.name;
+            card.style.display = name.includes(value) ? "block" : "none";
+        });
+    });
+
+    // ACTIVE CATEGORY ON SCROLL
+    const sections = document.querySelectorAll(".menu-section");
+    const buttons = document.querySelectorAll(".category-btn");
+
+    window.addEventListener("scroll", () => {
+        let current = "";
+
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop - 200;
+            if (pageYOffset >= sectionTop) {
+                current = section.getAttribute("id");
+            }
+        });
+
+        buttons.forEach(btn => {
+            btn.classList.remove("bg-orange-500", "text-white");
+            btn.classList.add("text-orange-500");
+
+            if (btn.getAttribute("href") === "#" + current) {
+                btn.classList.add("bg-orange-500", "text-white");
+                btn.classList.remove("text-orange-500");
+            }
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="max-w-xl">
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+        <h2 class="text-2xl font-bold text-gray-900">Hapus Menu</h2>
+        <p class="text-sm text-gray-600 mt-2">Kamu yakin ingin menghapus menu berikut?</p>
+
+        <div class="mt-5 rounded-2xl border border-gray-200 bg-gray-50 p-4">
+            <div class="font-semibold text-gray-900">{{ menu.name }}</div>
+            <div class="text-sm text-gray-600">Kategori: {{ menu.category.name }}</div>
+            <div class="text-sm text-gray-600">Harga: Rp {{ menu.price }}</div>
+        </div>
+
+        <form method="post" class="mt-6 flex items-center gap-3">
+            {% csrf_token %}
+            <a href="{% url 'admin_menu_list' %}" class="inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">
+                Batal
+            </a>
+            <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white hover:bg-red-700 transition">
+                Ya, Hapus
+            </button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

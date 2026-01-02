@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - Menu Dian{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-purple-700 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold">Admin Dashboard</h1>
+                    <p class="text-blue-100 mt-2">Selamat datang, {{ user.username }}!</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex flex-wrap gap-3">
+                    <a href="{% url 'menu_list' %}" class="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-store"></i>
+                        Lihat Menu
+                    </a>
+                    <a href="/admin/" target="_blank" class="inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-cog"></i>
+                        Django Admin
+                    </a>
+                    <form action="{% url 'logout' %}" method="post" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="bg-white border-b">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-wrap gap-1 py-3">
+                <a href="{% url 'admin_dashboard' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-100 text-blue-700 font-medium">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </a>
+                <a href="{% url 'admin_menu_list' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-100 text-gray-700 transition">
+                    <i class="fas fa-utensils"></i>
+                    Kelola Menu
+                </a>
+                <a href="{% url 'admin_report' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-100 text-gray-700 transition">
+                    <i class="fas fa-chart-line"></i>
+                    Laporan
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-6">
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Total Pesanan</p>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">{{ total_orders }}</p>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-lg">
+                        <i class="fas fa-shopping-cart text-blue-600 text-xl"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-4">Semua waktu</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Pesanan Selesai</p>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">{{ completed_orders }}</p>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-lg">
+                        <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-4">Status: Selesai</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Pesanan Pending</p>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">{{ pending_orders }}</p>
+                    </div>
+                    <div class="bg-yellow-100 p-3 rounded-lg">
+                        <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-4">Menunggu diproses</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Total Pendapatan</p>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">Rp {{ total_revenue|floatformat:0 }}</p>
+                    </div>
+                    <div class="bg-purple-100 p-3 rounded-lg">
+                        <i class="fas fa-money-bill-wave text-purple-600 text-xl"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-4">Dari pesanan selesai</p>
+            </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900">Pesanan Terbaru</h2>
+                    <p class="text-sm text-gray-600 mt-1">10 pesanan terakhir</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm text-gray-600">
+                        Total: <span class="font-semibold">{{ orders|length }} pesanan</span>
+                    </span>
+                    <a href="{% url 'admin_report' %}" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
+                        <i class="fas fa-chart-bar"></i>
+                        Lihat Laporan Lengkap
+                    </a>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                ID Pesanan
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                Customer
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                Tanggal
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                Total
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                Status
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                Aksi
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for order in orders %}
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="font-semibold text-gray-900">#{{ order.id }}</div>
+                                <div class="text-xs text-gray-500 mt-1">{{ order.created_at|date:"d/m/Y H:i" }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="font-medium text-gray-900">{{ order.user.username }}</div>
+                                <div class="text-sm text-gray-500">{{ order.user.email }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                {{ order.created_at|date:"d F Y" }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
+                                Rp {{ order.total_price|floatformat:0 }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
+                                    {% if order.status == 'pending' %} bg-yellow-100 text-yellow-800
+                                    {% elif order.status == 'processing' or order.status == 'diproses' %} bg-blue-100 text-blue-800
+                                    {% elif order.status == 'completed' or order.status == 'selesai' %} bg-green-100 text-green-800
+                                    {% else %} bg-gray-100 text-gray-800 {% endif %}">
+                                    {% if order.status == 'diproses' %}Diproses{% else %}{{ order.get_status_display }}{% endif %}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <div class="flex items-center gap-2">
+                                    <a href="{% url 'admin_order_detail' order.id %}" 
+                                       class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-900 transition"
+                                       title="Lihat detail">
+                                        <i class="fas fa-eye"></i>
+                                        <span class="hidden sm:inline">Detail</span>
+                                    </a>
+                                    <span class="text-gray-300">|</span>
+                                    <a href="{% url 'update_order_status' order.id %}" 
+                                       class="inline-flex items-center gap-2 text-orange-600 hover:text-orange-900 transition"
+                                       title="Update status">
+                                        <i class="fas fa-edit"></i>
+                                        <span class="hidden sm:inline">Update</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                                <div class="flex flex-col items-center justify-center">
+                                    <i class="fas fa-inbox text-4xl text-gray-300 mb-3"></i>
+                                    <p class="text-lg font-medium text-gray-700">Belum ada pesanan</p>
+                                    <p class="text-sm text-gray-500 mt-1">Pesanan yang dibuat akan muncul di sini</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if orders|length > 0 %}
+            <div class="px-6 py-4 border-t border-gray-100 bg-gray-50">
+                <div class="flex justify-between items-center">
+                    <p class="text-sm text-gray-600">
+                        Menampilkan <span class="font-semibold">{{ orders|length }}</span> pesanan terbaru
+                    </p>
+                    <a href="{% url 'admin_report' %}" class="text-sm text-blue-600 hover:text-blue-800 font-medium">
+                        Lihat semua pesanan →
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="bg-green-100 p-3 rounded-lg">
+                        <i class="fas fa-plus-circle text-green-600 text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-900">Tambah Menu Baru</h3>
+                        <p class="text-sm text-gray-600">Tambahkan item baru ke menu</p>
+                    </div>
+                </div>
+                <a href="{% url 'admin_menu_create' %}" class="block w-full text-center bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-medium transition">
+                    <i class="fas fa-plus mr-2"></i>Tambah Menu
+                </a>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="bg-purple-100 p-3 rounded-lg">
+                        <i class="fas fa-chart-pie text-purple-600 text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-900">Analisis Penjualan</h3>
+                        <p class="text-sm text-gray-600">Lihat laporan dan analisis</p>
+                    </div>
+                </div>
+                <a href="{% url 'admin_report' %}" class="block w-full text-center bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-medium transition">
+                    <i class="fas fa-chart-bar mr-2"></i>Lihat Laporan
+                </a>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="bg-blue-100 p-3 rounded-lg">
+                        <i class="fas fa-store text-blue-600 text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-900">Preview Menu</h3>
+                        <p class="text-sm text-gray-600">Lihat menu dari sisi customer</p>
+                    </div>
+                </div>
+                <a href="{% url 'menu_list' %}" class="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition">
+                    <i class="fas fa-external-link-alt mr-2"></i>Lihat Menu Customer
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .animate-pulse {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+</style>
+{% endblock %}

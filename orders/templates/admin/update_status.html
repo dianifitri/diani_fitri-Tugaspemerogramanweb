@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="max-w-xl">
+  <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h3 class="text-xl font-bold text-gray-900">Update Status</h3>
+        <p class="text-sm text-gray-600 mt-1">Order <span class="font-semibold">#{{ order.id }}</span></p>
+      </div>
+      <a href="{% url 'admin_dashboard' %}" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition">
+        <i class="fas fa-arrow-left"></i>
+        Kembali
+      </a>
+    </div>
+
+    <form method="post" class="mt-6 space-y-4">
+      {% csrf_token %}
+
+      <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+        {{ form.as_p }}
+      </div>
+
+      <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-4 py-3 text-white font-semibold shadow-sm hover:shadow-md transition">
+        Simpan Perubahan
+      </button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
